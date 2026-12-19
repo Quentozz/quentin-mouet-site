@@ -1,0 +1,157 @@
+---
+import { SITE, type Lang } from '../data/site';
+import { inline } from '../data/inline';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = SITE[lang].faq;
+
+// Group consecutive questions by theme, then split the groups into two columns of the closest possible size.
+const groups: { title: string; items: (typeof t.items)[number][] }[] = [];
+t.items.forEach((it) => {
+  const last = groups[groups.length - 1];
+  if (last && last.title === it.group) last.items.push(it);
+  else groups.push({ title: it.group, items: [it] });
+});
+let split = 1;
+let best = Infinity;
+for (let k = 1; k < groups.length; k++) {
+  const left = groups.slice(0, k).reduce((n, g) => n + g.items.length, 0);
+  const diff = Math.abs(t.items.length - 2 * left);
+  if (diff < best) {
+    best = diff;
+    split = k;
+  }
+}
+const columns = [groups.slice(0, split), groups.slice(split)];
+---
+
+<section id="faq" class="container faq">
+  <div class="head">
+    <div class="eyebrow">{t.eyebrow}</div>
+    <h2 class="h2">{t.title}</h2>
+    <p class="intro">{t.intro}</p>
+  </div>
+  <div class="cols">
+    {
+      columns.map((col) => (
+        <div class="col">
+          {col.map((g) => (
+            <div class="group">
+              <h3 class="group-title">{g.title}</h3>
+              {g.items.map((it) => (
+                <details>
+                  <summary>{it.q}</summary>
+                  <p set:html={inline(it.a)} />
+                  {it.link && <a class="more" href={it.link.href}>{it.link.label}</a>}
+                </details>
+              ))}
+            </div>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .faq {
+    padding-top: var(--section);
+    padding-bottom: var(--section);
+  }
+
+  .head {
+    margin-bottom: 40px;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+    gap: 40px;
+    align-items: start;
+  }
+
+  .col {
+    display: grid;
+    gap: 32px;
+  }
+
+  .group-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--subtle);
+    margin: 0 0 14px;
+  }
+
+  .eyebrow {
+    margin-bottom: 12px;
+  }
+
+  .h2 {
+    max-width: 12ch;
+  }
+
+  .intro {
+    color: var(--muted);
+    margin: 20px 0 0;
+    max-width: 34ch;
+    line-height: 1.65;
+  }
+
+  details {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 6px 24px;
+    margin-bottom: 12px;
+  }
+
+  summary {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 18px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    min-height: 56px;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    font-size: 22px;
+    color: var(--accent);
+  }
+
+  details[open] summary::after {
+    content: '–';
+  }
+
+  details p {
+    margin: 0 0 20px;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 64ch;
+    white-space: pre-line;
+  }
+
+  .more {
+    display: inline-block;
+    margin: 0 0 20px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+  }
+</style>

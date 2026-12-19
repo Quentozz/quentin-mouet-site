@@ -1,0 +1,296 @@
+---
+import { SITE, type Lang } from '../data/site';
+import { inline } from '../data/inline';
+import CvDownload from './CvDownload.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = SITE[lang].resume;
+---
+
+<section id="cv" class="container resume" data-paged data-size-mobile="2">
+  <div class="head">
+    <div>
+      <div class="eyebrow">{t.eyebrow}</div>
+      <h2 class="h2">{t.title}</h2>
+    </div>
+    <CvDownload lang={lang} label={t.download} />
+  </div>
+  <ul class="list">
+    {
+      t.items.map((x) => (
+        <li data-reveal data-page-item class="card">
+          <div class="side">
+            <div class="row">
+              <span class="key">{t.labels.period}</span>
+              <span class="val">{x.period}</span>
+            </div>
+            <div class="row">
+              <span class="key">{t.labels.location}</span>
+              <span class="val">{x.location}</span>
+            </div>
+            <div class="row">
+              <span class="key">{t.labels.contract}</span>
+              <span class="val">{x.contract}</span>
+            </div>
+            <div class="row">
+              <span class="key">{t.labels.mode}</span>
+              <span class="val">{x.workMode}</span>
+            </div>
+          </div>
+          <div>
+            <div class="title">
+              {x.company}
+              <span class="dash">—</span>
+              <span class="role">{x.role}</span>
+            </div>
+            <div class="ctx">
+              <span class="kind">{x.type}</span>
+              <span class="project">{x.project}</span>
+            </div>
+            <div class="tasks">{x.tasks.map((task) => <p set:html={inline(task)} />)}</div>
+            <div class="stack">
+              {x.stack.map((s) => <span class="tag">{s}</span>)}
+              {x.methods?.map((m) => <span class="tag method">{m}</span>)}
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="more" hidden>
+    <button type="button" class="btn" data-more>{t.more}</button>
+  </div>  
+  <h3 class="edu-title">{t.education.title}</h3>
+  <ul class="list">
+    {
+      t.education.items.map((e) => (
+        <li data-reveal class="card">
+          <div class="side">
+            <div class="row">
+              <span class="key">{t.labels.period}</span>
+              <span class="val">{e.period}</span>
+            </div>
+            <div class="row">
+              <span class="key">{t.labels.location}</span>
+              <span class="val">{e.location}</span>
+            </div>
+          </div>
+          <div>
+            <div class="title">
+              {e.school}
+            </div>
+            <div class="ctx">
+              <span class="kind">{e.program}</span>
+              <span class="project">{e.diploma}</span>
+              <a class="rncp" href={e.rncp} target="_blank" rel="noopener noreferrer">{t.education.rncpLabel}</a>
+            </div>
+            {
+              e.activities.map((a) => (
+                <div class="activity">
+                  <div class="activity-title">{a.title}</div>
+                  <div class="tasks">{a.tasks.map((task) => <p set:html={inline(task)} />)}</div>
+                </div>
+              ))
+            }
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  import '../scripts/paged.ts';
+</script>
+
+<style>
+  .resume {
+    padding-bottom: var(--section);
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  .eyebrow {
+    margin-bottom: 12px;
+  }
+
+  .edu-title {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    margin: 56px 0 24px;
+  }
+
+  .rncp {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  .activity {
+    margin-top: 24px;
+  }
+
+  .activity-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .activity .tasks {
+    margin-top: 10px;
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .more {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(150px, 190px) 1fr;
+    gap: 24px;
+    padding: 22px 24px;
+  }
+
+  .side {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    text-align: left;
+  }
+
+  .row {
+    display: grid;
+    gap: 3px;
+  }
+
+  .key {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--subtle);
+  }
+
+  .val {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+
+  .title {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.015em;
+  }
+
+  .dash {
+    margin: 0 14px;
+    color: var(--subtle);
+    font-weight: 400;
+  }
+
+  .role {
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .ctx {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.5;
+  }
+
+  .kind {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--subtle);
+  }
+
+  .project {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .tasks {
+    margin-top: 20px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .tasks p {
+    margin: 0;
+    padding-left: 18px;
+    position: relative;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--fg);
+  }
+
+  .tasks p::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(0.8em - 1px);
+    width: 10px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .stack {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stack .tag {
+    font-size: 13px;
+    padding: 6px 14px;
+  }
+
+  .stack .method {
+    background: var(--line);
+    color: var(--fg);
+  }
+
+  @media (max-width: 640px) {
+    li {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+</style>
